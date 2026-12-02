@@ -5,6 +5,9 @@ const mapPanel = document.querySelector("#mapPanel");
 const listPanel = document.querySelector("#listPanel");
 const restaurantList = document.querySelector("#restaurantList");
 const mapMarkers = document.querySelector("#mapMarkers");
+const demoPins = document.querySelector("#demoPins");
+const mapDetail = document.querySelector("#mapDetail");
+const isDemoMap = !window.NEARBY_FOOD_MAP_CONFIG?.key?.trim();
 const resultCount = document.querySelector("#resultCount");
 const searchInput = document.querySelector("#searchInput");
 const clearSearch = document.querySelector("#clearSearch");
@@ -222,9 +225,31 @@ function displayDistanceText(restaurant) {
 function render() {
   resultCount.textContent = visibleRestaurants.length;
   restaurantList.innerHTML = sortedRestaurants().map(restaurantCard).join("");
-  mapMarkers.innerHTML = "";
+  if (isDemoMap) {
+    demoPins.replaceChildren(...visibleRestaurants.map(restaurant => {
+      const pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "map-marker";
+      pin.dataset.id = restaurant.id;
+      pin.style.left = restaurant.marker.x + "%";
+      pin.style.top = restaurant.marker.y + "%";
+      pin.setAttribute("aria-label", restaurant.name);
+      pin.append(document.createElement("span"));
+      return pin;
+    }));
+    updateDemoPins(selectedId);
+    mapDetail.replaceChildren();
+  }
   emptyState.hidden = visibleRestaurants.length > 0;
   updateFavoriteCount();
+}
+
+function updateDemoPins(id) {
+  demoPins.querySelectorAll(".map-marker").forEach(pin => {
+    const active = pin.dataset.id === id;
+    pin.classList.toggle("active", active);
+    pin.setAttribute("aria-pressed", String(active));
+  });
 }
 
 function selectRestaurant(id, source) {
@@ -232,7 +257,7 @@ function selectRestaurant(id, source) {
   render();
   if (source === "map") {
     const restaurant = visibleRestaurants.find(item => item.id === id);
-    mapMarkers.insertAdjacentHTML("beforeend", mapPreview(restaurant));
+    if (isDemoMap && restaurant) mapDetail.innerHTML = mapPreview(restaurant);
     setFocus("map");
   } else {
     setFocus("list");
@@ -242,7 +267,13 @@ function selectRestaurant(id, source) {
 function selectRestaurantWithoutRender(id, source) {
   selectedId = id;
   document.querySelectorAll(".restaurant-card").forEach(card => card.classList.toggle("selected", card.dataset.id === id));
-  if (source === "list") window.NearbyFoodMap?.focusRestaurant(id, { center: true, openInfo: true });
+  if (isDemoMap) {
+    updateDemoPins(id);
+    const restaurant = visibleRestaurants.find(item => item.id === id);
+    if (restaurant) mapDetail.innerHTML = mapPreview(restaurant);
+  } else if (source === "list") {
+    window.NearbyFoodMap?.focusRestaurant(id, { center: true, openInfo: true });
+  }
   if (source === "map") {
     const card = document.querySelector(`.restaurant-card[data-id="${id}"]`);
     card?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -252,6 +283,7 @@ function selectRestaurantWithoutRender(id, source) {
 function syncRecommendationSelection(result) {
   if (!result) return;
   selectedId = result.restaurant.id;
+  if (isDemoMap) updateDemoPins(selectedId);
   document.querySelectorAll(".restaurant-card").forEach(card => card.classList.toggle("selected", card.dataset.id === selectedId));
   window.NearbyFoodMap?.focusRestaurant(selectedId, { center: true, openInfo: false });
 }
@@ -279,7 +311,7 @@ mapPanel.addEventListener("click", event => {
     return;
   }
   const target = event.target.closest(".map-marker");
-  if (target) selectRestaurant(target.dataset.id, "map");
+  if (target) selectRestaurantWithoutRender(target.dataset.id, "map");
   else setFocus("map");
 });
 
@@ -1405,5 +1437,15 @@ function scheduleFirstOnboarding() {
 
 render();
 updateHistoryCount();
-initRealMap();
+if (isDemoMap) {
+  mapCanvas.hidden = true;
+  mapStatus.hidden = true;
+  locateButton.hidden = true;
+  mapMarkers.hidden = false;
+  mapPanel.classList.add("demo-map");
+  mapBadge.textContent = "示意地图";
+  mapPanel.setAttribute("aria-label", "附近餐厅示意地图");
+} else {
+  initRealMap();
+}
 scheduleFirstOnboarding();

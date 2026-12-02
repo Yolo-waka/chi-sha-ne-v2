@@ -16,7 +16,7 @@ window.NEARBY_FOOD_RESTAURANTS = [
     features: ["quiet", "elder", "convenient"],
     isMock: true,
     location: { lng: 121.4765, lat: 31.2314 },
-    image: "./data/food-noodles.svg",
+    image: "./assets/r1.jpg",
     marker: { x: 29, y: 34 }
   },
   {
@@ -34,7 +34,7 @@ window.NEARBY_FOOD_RESTAURANTS = [
     features: ["parking", "elder", "children", "pregnant", "privateRoom", "groupSeating", "convenient"],
     isMock: true,
     location: { lng: 121.4692, lat: 31.2329 },
-    image: "./data/food-kitchen.svg",
+    image: "./assets/r2.jpg",
     marker: { x: 68, y: 25 }
   },
   {
@@ -52,7 +52,7 @@ window.NEARBY_FOOD_RESTAURANTS = [
     features: ["parking", "privateRoom", "groupSeating", "convenient"],
     isMock: true,
     location: { lng: 121.4802, lat: 31.2266 },
-    image: "./data/food-hotpot.svg",
+    image: "./assets/r3.jpg",
     marker: { x: 76, y: 65 }
   },
   {
@@ -70,7 +70,7 @@ window.NEARBY_FOOD_RESTAURANTS = [
     features: ["quiet", "pregnant", "environment"],
     isMock: true,
     location: { lng: 121.4647, lat: 31.2249 },
-    image: "./data/food-bistro.svg",
+    image: "./assets/r4.jpg",
     marker: { x: 41, y: 72 }
   }
 ];
